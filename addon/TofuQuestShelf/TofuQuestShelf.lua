@@ -501,6 +501,51 @@ end
 AcceptQuest = holdAccept(AcceptQuest)
 ConfirmAcceptQuest = holdAccept(ConfirmAcceptQuest)
 
+-- Quest starter items --------------------------------------------------------------------------------------------------
+-- The client marks an item that starts a quest with "!" until the quest is in its log, so a shelved quest's item (Kraken Tooth) looks unused. After the stock bags and bank draw their items, such an item gets the plain quest border. Only the mark's texture is set, after the stock function: replacing GetContainerItemQuestInfo or redrawing the bags from here would taint the item buttons.
+
+local function isOnShelf(questId)
+  for _, entry in ipairs(shelf) do
+    if entry.id == questId then return true end
+  end
+  return false
+end
+
+local function markItem(button, bag)
+  local mark = button and _G[button:GetName() .. "IconQuestTexture"]
+  if not mark then return end
+  local _, questId, isActive = GetContainerItemQuestInfo(bag, button:GetID())
+  if not questId or isActive then return end
+  mark:SetTexture(settings.on and isOnShelf(questId) and TEXTURE_ITEM_QUEST_BORDER or TEXTURE_ITEM_QUEST_BANG)
+end
+
+local function markBag(frame)
+  for i = 1, frame.size or 0 do
+    markItem(_G[frame:GetName() .. "Item" .. i], frame:GetID())
+  end
+end
+
+local function markBankItem(button)
+  if not button.isBag then markItem(button, BANK_CONTAINER) end
+end
+
+-- The open bags and bank, when the shelf changed.
+local function markOpenBags()
+  for i = 1, NUM_CONTAINER_FRAMES do
+    local frame = _G["ContainerFrame" .. i]
+    if frame and frame:IsShown() then markBag(frame) end
+  end
+  if BankFrame and BankFrame:IsShown() then
+    for i = 1, NUM_BANKGENERIC_SLOTS do
+      local button = _G["BankFrameItem" .. i]
+      if button then markBankItem(button) end
+    end
+  end
+end
+
+hooksecurefunc("ContainerFrame_Update", markBag)
+hooksecurefunc("BankFrameItemButton_Update", markBankItem)
+
 -- Messages -------------------------------------------------------------------------------------------------------------
 
 local events = CreateFrame("Frame")
@@ -542,6 +587,7 @@ events:SetScript("OnEvent", function(self, event, arg1, arg2, _, sender)
         update()
       end
       lastCount = count
+      markOpenBags()
     end
   elseif event == "ADDON_LOADED" then
     if arg1 == "Carbonite" then hookCarbonite() end
