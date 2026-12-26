@@ -400,10 +400,24 @@ local function hookHost(frame)
   if frame:IsShown() then dock(frame) end
 end
 
+-- Carbonite 3.34, "Broadcast Quest Changes To Party" (Nx.Que:TPOC): at a quest log update it compares every objective with its copy of the log (Nx.Que.CuQ) by log position, unless the number of log entries changed. A quest that leaves while another comes in (a turn-in and a take back, or a swap) keeps the number and moves the quests, so every finished objective of a moved quest went to party chat, enough to trip the server's chat flood mute. The broadcast is skipped while a position holds another quest than the copy says; Carbonite takes a new copy right after.
+local function hookCarboniteBroadcast(que)
+  if que.tofuQuestShelfBroadcast or type(que.TPOC) ~= "function" then return end
+  que.tofuQuestShelfBroadcast = true
+  local broadcast = que.TPOC
+  que.TPOC = function(self, ...)
+    for _, cur in ipairs(self.CuQ or {}) do
+      if cur.QI and cur.QI > 0 and logQuestId(cur.QI) ~= cur.QId then return end
+    end
+    return broadcast(self, ...)
+  end
+end
+
 -- Carbonite 3.34: its quest list window (Nx.Que.Lis, created by Nx.Que.Lis:Ope) and its right-click menu.
 local function hookCarbonite()
   local Nx = _G.Nx
   if type(Nx) ~= "table" or type(Nx.Que) ~= "table" or type(Nx.Que.Lis) ~= "table" then return false end
+  hookCarboniteBroadcast(Nx.Que)
   local list = Nx.Que.Lis
   local function extend(self)
     if self.tofuQuestShelfMenu then return end
