@@ -6,15 +6,14 @@
  * its giver does not offer it again, and a completed one is turned in at its ender straight from the shelf. Taking it
  * back writes it into a free slot. acore_characters.tofu_quest_shelf says which quests are shelved, with the progress
  * they had when they were shelved. The core fills the 25 slots in row order at login, so RebuildLog sorts them out then.
- * A row whose quest has no status (shelved before the status was kept, with no bag room for its source item since) is
- * taken back by accepting the quest again; the accept hook restores its progress.
+ * A row whose quest has no status is taken back by accepting the quest again; the accept hook restores its progress.
  *
  * - Auto shelve: with core patch 0005 (Tofu.Quests.LogFullHook = 1), accepting a quest with a full log shelves one quest
  *   first: a completed one before an incomplete one, the one that has been in the log the longest first.
  * - Auto unshelve: after a quest is turned in, shelved quests come back into the free slots, the longest shelved first
  *   (on the player's next update, so a chain's follow-up quest takes its slot first).
  * - Both are per character switches (.shelf auto, .shelf overflow), kept in tofu_quest_shelf_settings.
- * - Bots: a bot's shelf is the character's own shelf, the one a player sees when he logs in on it. While it runs as a bot
+ * - Bots: a bot's shelf is the character's own shelf, the one a player sees when logging in on it. While it runs as a bot
  *   it has no addon and no commands and changes only through TofuQuestShelf.h, which mod-tofubots-adjustments uses to
  *   make its bots follow their master's shelf and shelve a quest when their log is full. A real player's shelve, take back, and drop go to the listener
  *   (TofuQuestShelf::SetListener); with none, or when it declines, a shelve fires the core's quest abandon hook, so
@@ -106,7 +105,7 @@ bool Active(Player* player)
     return g_Config.enable && IsRealPlayer(player);
 }
 
-// A real player's shelf changed: the listener (mod-tofubots-adjustments) copies it to his bots. False when there is none,
+// A real player's shelf changed: the listener (mod-tofubots-adjustments) copies it to the player's bots. False when there is none,
 // or it declines.
 bool Tell(Player* player, uint32 questId, TofuQuestShelf::Event event)
 {
@@ -379,8 +378,8 @@ void FillSlot(Player* player, uint16 slot, Quest const* quest, QuestStatusData c
         player->SetQuestSlotCounter(slot, QUEST_PVP_KILL_SLOT, data.PlayerCount);
 }
 
-// Gives the character a shelved quest's status from its saved progress, with its source item, when it has none: a quest
-// shelved before the status was kept, or one copied onto a bot's shelf. False when its source item does not fit or
+// Gives the character a shelved quest's status from its saved progress, with its source item, when it has none (for
+// example a quest copied onto a bot's shelf). False when its source item does not fit or
 // another quest of its exclusive group was taken since; it then stays a saved row.
 bool Hold(Player* player, ShelfEntry const& entry)
 {
@@ -1102,7 +1101,7 @@ public:
         trans->Append("DELETE FROM `tofu_quest_shelf_settings` WHERE `guid` = {}", guid);
     }
 
-    // Core patch 0005: the log is full and the player accepts a quest he can take. Real players only: whoever runs a bot
+    // Core patch 0005: the log is full and the player accepts a quest they can take. Real players only: whoever runs a bot
     // decides whether it shelves (TofuQuestShelf::MakeRoom), so random bots do not fill the table.
     bool OnPlayerQuestLogFull(Player* player, Quest const* quest) override
     {

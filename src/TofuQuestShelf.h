@@ -31,15 +31,15 @@ namespace TofuQuestShelf
 
     enum class Event
     {
-        Shelved,   // a quest went from his log to his shelf
-        TakenBack, // a shelved quest came back into his log (take, swap, or auto unshelve)
+        Shelved,   // a quest went from the log to the shelf
+        TakenBack, // a shelved quest came back into the log (take, swap, or auto unshelve)
         Dropped    // .shelf drop: the shelved quest was abandoned for good
     };
 
     // Called for a real player's shelf changes while TofuQuestShelf.MirrorToBots is 1, on that player's map thread (only
     // queue work there). Return true when the listener copies the change to the player's bots; for Shelved, false makes
-    // the shelf fire the core's quest abandon hook instead (mod-autonomous-altbots multibox then drops the quest from his
-    // alts), as without a listener. One listener; a second call replaces the first.
+    // the shelf fire the core's quest abandon hook instead (mod-autonomous-altbots multibox then drops the quest from the
+    // player's alts), as without a listener. One listener; a second call replaces the first.
     using Listener = bool (*)(Player* player, uint32 questId, Event event);
     void SetListener(Listener listener);
 

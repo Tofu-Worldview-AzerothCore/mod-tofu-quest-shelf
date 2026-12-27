@@ -4,7 +4,7 @@
 -- "B" (begin), one "Q^<id>^<level>^<complete 0|1>^<zone>^<title>^<progress>" per shelved quest (longest shelved
 -- first), then "E^<auto unshelve 0|1>^<shelve when full 0|1>^<count>^<max, 0 none>^<module on 0|1>". This addon sends
 -- ".shelf ..." commands on the core's addon command channel (prefix "AzerothCore", opcode "i", a 4-character counter,
--- whispered to yourself), as TofuSetup's JambaGold.lua does. The server's chat lines say what happened.
+-- whispered to yourself). The server's chat lines say what happened.
 --
 -- The panel attaches to the open quest log, Carbonite's quest window when Carbonite is loaded and its window is open,
 -- else the stock QuestLogFrame: on its right side when the screen has room, else its left, else over its right edge,
